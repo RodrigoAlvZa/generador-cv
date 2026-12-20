@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Generador de CV compatible con ATS</title>
+  <meta name="description" content="Crea un currículum limpio y compatible con ATS directamente en tu navegador. Sin registro y sin servidores.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">CV</span>
+      <div class="brand-text">
+        <strong>Generador de CV</strong>
+        <small>Compatible con ATS · 100% en tu navegador</small>
+      </div>
+    </div>
+
+    <div class="tpl-switch" role="radiogroup" aria-label="Plantilla del CV">
+      <label title="Clásica y académica, tipografía serif">
+        <input type="radio" name="template" value="harvard">
+        <span>Harvard</span>
+      </label>
+      <label title="Moderna, sans-serif y con mucho espacio en blanco">
+        <input type="radio" name="template" value="minimal">
+        <span>Minimalista</span>
+      </label>
+      <label title="Para perfiles IT y estudiantes: destaca enlaces y proyectos">
+        <input type="radio" name="template" value="tecnica">
+        <span>Técnica</span>
+      </label>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn ghost" id="btn-sample">Cargar ejemplo</button>
+      <button type="button" class="btn ghost" id="btn-export">Exportar JSON</button>
+      <button type="button" class="btn ghost" id="btn-import">Importar JSON</button>
+      <input type="file" id="file-import" accept="application/json,.json" hidden>
+      <button type="button" class="btn ghost danger" id="btn-clear">Vaciar</button>
+      <button type="button" class="btn primary" id="btn-print">Descargar PDF</button>
+    </div>
+  </header>
+
+  <main class="app">
+    <section class="editor" id="editor" aria-label="Formulario del CV"></section>
+
+    <section class="preview-pane" id="preview-pane" aria-label="Vista previa del CV">
+      <div class="preview-bar">
+        <span id="save-status">Los datos se guardan solo en este navegador.</span>
+        <span id="page-count"></span>
+      </div>
+      <div class="page-wrap" id="page-wrap">
+        <article class="page cv tpl-harvard" id="cv"></article>
+      </div>
+      <p class="print-tip">
+        Consejo: en el diálogo de impresión elige <strong>«Guardar como PDF»</strong>, tamaño <strong>A4</strong>
+        y desactiva <strong>«Encabezados y pies de página»</strong>.
+      </p>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
