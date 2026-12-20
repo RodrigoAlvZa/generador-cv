@@ -12,7 +12,7 @@ window.CV_CONFIG = {
      1. Crea una cuenta gratis en https://cloud.umami.is
      2. Add website → Domain: rodrigoalvza.github.io
      3. Copia el "Website ID" (algo como 1a2b3c4d-....) y pégalo aquí. */
-  umamiWebsiteId: '',
+  umamiWebsiteId: '5fa53164-425b-455b-974b-e7814428faad',
   // Solo se cuentan visitas desde este dominio (así no cuentas tus pruebas en local).
   umamiDomains: 'rodrigoalvza.github.io',
 
