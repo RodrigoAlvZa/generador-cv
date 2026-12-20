@@ -202,6 +202,7 @@
   /* ---------- Utilidades ---------- */
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $editor = $('#editor');
+  const $form = $('#form');
   const $cv = $('#cv');
   const $wrap = $('#page-wrap');
   const $pane = $('#preview-pane');
@@ -322,14 +323,13 @@
         attrs: 'data-key="idiomas"', value: state.idiomas
       }) + '</div>';
 
-    $editor.innerHTML =
+    $form.innerHTML =
       sectionHTML('personal', 'Datos personales', personal, true) +
       sectionHTML('resumen', 'Resumen profesional', resumen, true) +
       sectionHTML('experiencia', 'Experiencia laboral', listBody('experiencia'), true, true) +
       sectionHTML('educacion', 'Educación', listBody('educacion'), false, true) +
       sectionHTML('proyectos', 'Proyectos', listBody('proyectos'), false, true) +
-      sectionHTML('habilidades', 'Habilidades e idiomas', skills, false) +
-      '<p class="privacy-note">Tus datos no salen de tu dispositivo: se guardan en el almacenamiento local de este navegador. Usa «Exportar JSON» para tener una copia de seguridad.</p>';
+      sectionHTML('habilidades', 'Habilidades e idiomas', skills, false);
 
     Object.keys(LISTS).forEach(renderList);
   }
@@ -622,11 +622,16 @@
     document.querySelectorAll('input[name="template"]').forEach((r) => { r.checked = r.value === state.template; });
   }
 
+  // Analítica anónima (definida en site.js; si no hay analítica configurada no hace nada)
+  const track = (name, data) => { if (typeof window.cvTrack === 'function') window.cvTrack(name, data); };
+  const TEMPLATE_NAMES = { harvard: 'Harvard', minimal: 'Minimalista', tecnica: 'Técnica' };
+
   document.querySelectorAll('input[name="template"]').forEach((r) => {
     r.addEventListener('change', () => {
       if (!r.checked || !TEMPLATES.includes(r.value)) return;
       state.template = r.value;
       changed();
+      track('Cambiar plantilla', { plantilla: TEMPLATE_NAMES[r.value] });
     });
   });
 
@@ -644,6 +649,7 @@
     const sample = JSON.parse(JSON.stringify(SAMPLE));
     sample.template = state.template;
     replaceState(sample, 'Datos de ejemplo cargados');
+    track('Cargar ejemplo');
   });
 
   $('#btn-clear').addEventListener('click', () => {
@@ -665,6 +671,7 @@
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast('Copia de seguridad exportada');
+    track('Exportar JSON');
   });
 
   $('#btn-import').addEventListener('click', () => $file.click());
@@ -687,6 +694,7 @@
         return;
       }
       replaceState(data, 'Datos importados correctamente');
+      track('Importar JSON');
     };
     reader.onerror = () => toast('No se pudo leer el archivo');
     reader.readAsText(f);
@@ -698,9 +706,54 @@
     saveNow();
     const name = state.personal.nombre.trim();
     document.title = name ? 'CV - ' + name : 'CV';
+    track('Descargar PDF', { plantilla: TEMPLATE_NAMES[state.template] });
+    pendingSupport = true;
     window.print();
   });
-  window.addEventListener('afterprint', () => { document.title = originalTitle; });
+  window.addEventListener('afterprint', () => {
+    document.title = originalTitle;
+    if (pendingSupport) {
+      pendingSupport = false;
+      setTimeout(showSupport, 400);
+    }
+  });
+
+  /* ---------- Aviso de apoyo tras descargar (solo si hay donaciones configuradas) ---------- */
+  let pendingSupport = false;
+  const $support = $('#support');
+  const SUPPORT_KEY = 'generador-cv-ats:apoyo';
+
+  function showSupport() {
+    const cfg = window.CV_CONFIG || {};
+    if (!$support || !cfg.donationUrl) return;
+    let info = {};
+    try { info = JSON.parse(localStorage.getItem(SUPPORT_KEY)) || {}; } catch (e) { /* vacío */ }
+    // No molestar: como máximo una vez por sesión y nunca más si ya apoyó o lo cerró 3 veces
+    if (info.done || (info.closed || 0) >= 3 || sessionStorage.getItem(SUPPORT_KEY)) return;
+    sessionStorage.setItem(SUPPORT_KEY, '1');
+    $support.hidden = false;
+    track('Aviso de apoyo mostrado');
+  }
+
+  function saveSupport(patch) {
+    let info = {};
+    try { info = JSON.parse(localStorage.getItem(SUPPORT_KEY)) || {}; } catch (e) { /* vacío */ }
+    Object.assign(info, patch(info));
+    try { localStorage.setItem(SUPPORT_KEY, JSON.stringify(info)); } catch (e) { /* vacío */ }
+  }
+
+  if ($support) {
+    $support.addEventListener('click', (e) => {
+      if (e.target.closest('[data-support-close]')) {
+        $support.hidden = true;
+        saveSupport((i) => ({ closed: (i.closed || 0) + 1 }));
+      } else if (e.target.closest('[data-donate] a, a[data-donate]')) {
+        $support.hidden = true;
+        saveSupport(() => ({ done: true }));
+        track('Donar', { origen: 'tras descargar' });
+      }
+    });
+  }
 
   window.addEventListener('beforeunload', () => {
     if (saveTimer) saveNow();
