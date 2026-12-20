@@ -18,7 +18,7 @@ window.CV_CONFIG = {
 
   /* ---------- Donaciones ----------
      Tu página de Ko-fi o Buy Me a Coffee, p. ej. 'https://ko-fi.com/tunombre' */
-  donationUrl: '',
+  donationUrl: 'https://ko-fi.com/rodrigoalvarezzache',
   donationLabel: 'Invítame a un café',
 
   /* ---------- Datos del titular (obligatorios por la LSSI si obtienes ingresos) ----------
