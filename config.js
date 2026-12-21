@@ -24,10 +24,10 @@ window.CV_CONFIG = {
   /* ---------- Datos del titular (obligatorios por la LSSI si obtienes ingresos) ----------
      Aparecen en el Aviso legal y en la Política de privacidad. */
   titular: {
-    nombre: '',      // Nombre y apellidos
-    nif: '',         // NIF/DNI (obligatorio si hay actividad económica)
-    domicilio: '',   // Ciudad o dirección de contacto
-    email: ''        // Email de contacto
+    nombre: 'Rodrigo Alvarez Zache',      // Nombre y apellidos
+    nif: '49331700N',                     // NIF/DNI (obligatorio si hay actividad económica)
+    domicilio: 'Carballo',                // Ciudad o dirección de contacto
+    email: 'rodrizache@gmail.com'         // Email de contacto
   },
 
   /* ---------- Recursos recomendados (enlaces de afiliado) ----------
